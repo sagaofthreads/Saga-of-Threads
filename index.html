@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saga of Threads Billing</title>
-<link rel="icon" href="icons/sot.ico">
+<link rel="icon" href="sot.ico">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5a2318">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* VOICE: calm shop-counter tool, tidy like a well-kept bill book
    IDEA: a boutique bill book and stock register
    PICTURE: the live A4 bill beside the form
    COLOUR and TYPE: logo maroon and gold on white; Marcellus + Jost
    LAYOUT: tabs on top, form left, paper right */
-@font-face{font-family:Jost;font-weight:400;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:500;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:600;src:url(fonts/jost-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Marcellus;font-weight:400;src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:400;src:url(jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;src:url(jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:600;src:url(jost-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Marcellus;font-weight:400;src:url(marcellus-latin-400-normal.woff2) format("woff2")}
 :root{--bg:#f5f1ec;--panel:#fff;--ink:#2b1a14;--mute:#7a665c;--line:#e6dcd2;--plum:#5a2318;--mad:#8a2c1f;--gold:#b8892f;--ok:#2f7d4f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,"Segoe UI",system-ui,sans-serif}
@@ -289,11 +289,11 @@ table.reg{width:100%;border-collapse:collapse}
 <div id="cap"></div>
 
 <script src="logos.js"></script>
-<script src="lib/qrcode.js"></script>
-<script src="lib/html2canvas.min.js"></script>
-<script src="lib/jspdf.umd.min.js"></script>
-<script src="lib/jspdf.plugin.autotable.min.js"></script>
-<script src="lib/xlsx.full.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script src="xlsx.full.min.js"></script>
 <script>
 {
 /* ================= basics ================= */
@@ -553,8 +553,18 @@ $('del').onclick=async()=>{
   const n=st().saved,arr=LIST(kind),i=arr.findIndex(x=>x.no===n);if(i>=0)arr.splice(i,1);
   try{await persist();loadBill(kind,fresh(kind),false);say('Deleted '+n+'.')}catch(e){say('Could not delete: '+e.message,true)}
 };
+const loadJs=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('could not load '+src.split('/').pop()));document.head.appendChild(t)});
+async function needLibs(xlsx){
+  const hasAT=()=>window.jspdf&&window.jspdf.jsPDF&&typeof window.jspdf.jsPDF.API.autoTable==='function';
+  try{
+    if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    if(!hasAT())await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    if(xlsx&&!window.XLSX)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  }catch(e){throw new Error('PDF/Excel tools are missing and could not be downloaded – connect to the internet once, or upload all app files')}
+}
 async function makePdf(b,k){
-  if(!window.html2canvas||!window.jspdf)throw new Error('PDF tools missing');
+  await needLibs();
   const box=$('cap');box.innerHTML=billHTML(b,k);await document.fonts.ready;
   await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
   const cv=await html2canvas(box.firstElementChild,{scale:2,backgroundColor:'#ffffff'});box.innerHTML='';
@@ -770,7 +780,7 @@ function repPdf(R){
 }
 async function repOut(ext,share){
   const R=buildReport();if(!R.rows.length)return say('Nothing to save for this period.',true,'rMsg');
-  try{const blob=ext==='xlsx'?repXlsx(R):repPdf(R),name=repName(R,ext);
+  try{await needLibs(ext==='xlsx');const blob=ext==='xlsx'?repXlsx(R):repPdf(R),name=repName(R,ext);
     if(share){await shareFile(name,blob,ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/pdf');say('',false,'rMsg');return}
     const where=await saveOut(name,blob);say('Saved to '+where+(MOBILE?' folder: ':'\\')+name,false,'rMsg');
   }catch(e){if(e.name!=='AbortError')say('Not saved: '+e.message,true,'rMsg')}

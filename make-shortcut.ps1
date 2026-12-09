@@ -1,7 +1,7 @@
 # Creates a "Saga of Threads Billing" icon on the Desktop that opens the app in its own window.
 $root   = Split-Path -Parent $PSScriptRoot
 $html   = Join-Path $PSScriptRoot 'index.html'
-$icon   = Join-Path $PSScriptRoot 'icons\sot.ico'
+$icon   = Join-Path $PSScriptRoot 'sot.ico'
 $url    = 'file:///' + (($html -replace '\\','/') -replace ' ','%20')
 $browsers = @(
   "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",

@@ -1,8 +1,8 @@
-const CACHE='sot-billing-v3';
+const CACHE='sot-billing-v4';
 const FILES=['./','index.html','manifest.webmanifest','logos.js',
- 'lib/html2canvas.min.js','lib/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js','lib/xlsx.full.min.js','lib/qrcode.js',
- 'fonts/jost-latin-400-normal.woff2','fonts/jost-latin-500-normal.woff2','fonts/jost-latin-600-normal.woff2','fonts/marcellus-latin-400-normal.woff2',
- 'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/sot.ico'];
+ 'html2canvas.min.js','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','xlsx.full.min.js','qrcode.js',
+ 'jost-latin-400-normal.woff2','jost-latin-500-normal.woff2','jost-latin-600-normal.woff2','marcellus-latin-400-normal.woff2',
+ 'icon-192.png','icon-512.png','maskable-512.png','sot.ico'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
