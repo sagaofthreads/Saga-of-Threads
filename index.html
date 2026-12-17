@@ -448,7 +448,8 @@ function stockAt(upto){
 function lastPurRate(name){const k=key(name);let best=null;for(const b of D.purchases)for(const l of b.items)if(key(l.d)===k&&(!best||b.date>=best.d))best={d:b.date,r:l.r};return best?best.r:''}
 
 /* ================= folders (File System Access) ================= */
-const FS=typeof window.showDirectoryPicker==='function';
+const IS_PHONE=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+const FS=!IS_PHONE&&typeof window.showDirectoryPicker==='function';
 const MOBILE=!FS;if(MOBILE)document.body.classList.add('mobile');
 const HOSTED=/^https?:$/.test(location.protocol);
 const canShare=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
