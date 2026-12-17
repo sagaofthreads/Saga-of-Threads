@@ -29,6 +29,8 @@ nav button{background:transparent;color:#fff;border:1px solid #ffffff55;border-r
 nav button[aria-pressed=true]{background:#fff;color:var(--plum)}
 .wrap{max-width:1500px;margin:0 auto;padding:18px max(2vw,14px) 40px}
 .grid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:22px;align-items:start}
+@media(min-width:641px){.grid.rgg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:981px){.grid.lgg{grid-template-columns:minmax(0,430px) minmax(0,1fr)}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h2{font:400 20px/1.2 Marcellus,serif;margin:0 0 12px}
@@ -120,9 +122,23 @@ table.reg{width:100%;border-collapse:collapse}
 #gate p{color:var(--mute)}
 @media(max-width:640px){header h1{font-size:18px}header h1 img{height:30px}nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}nav button{flex:none}
  .wrap{padding:12px 10px 40px}.card{padding:13px}input,select,textarea{font-size:16px}
- .pay{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 30px}.pay .full{display:none}
+ .pay{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 30px}.pay .full{display:none!important}
  .three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stats b{font-size:18px}.folder{display:block}.folder .btn,.folder .bar{margin-top:8px}}
 .mob-only{display:none}body.mobile .mob-only{display:revert}body.mobile .desk-only{display:none!important}
+#sug{position:absolute;z-index:60;background:#fff;border:1px solid var(--gold);border-radius:9px;box-shadow:0 10px 28px #0000002e;max-height:320px;overflow:auto;min-width:300px}
+#sug .o{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:8px 11px;cursor:pointer;border-bottom:1px solid #f1e9df}
+#sug .o:last-child{border-bottom:0}
+#sug .o.on,#sug .o:hover{background:#f8eedd}
+#sug .cd{font:600 12px Jost,sans-serif;color:#fff;background:var(--plum);border-radius:5px;padding:1px 7px;align-self:center;white-space:nowrap}
+#sug .cd.no{background:#d8ccc2}
+#sug .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sug .mt{grid-column:2/4;font-size:12px;color:var(--mute)}
+#sug .rt{font-size:13px;white-space:nowrap;align-self:center}
+#sug .neg{color:var(--mad);font-weight:600}
+#sug mark{background:#f3dfb3;color:inherit;border-radius:2px}
+#sug .cd mark{background:var(--gold);color:#fff}
+#sug .none{padding:10px 12px;color:var(--mute);font-size:13px}
+.lcode{font:600 11.5px Jost,sans-serif;color:var(--plum);background:#f7efe3;border-radius:5px;padding:1px 7px;margin-right:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -144,6 +160,7 @@ table.reg{width:100%;border-collapse:collapse}
     <button data-v="P" aria-pressed="false">Purchase</button>
     <button data-v="R" aria-pressed="false">Registers</button>
     <button data-v="I" aria-pressed="false">Items &amp; stock</button>
+    <button data-v="L" aria-pressed="false">Ledger</button>
     <button data-v="T" aria-pressed="false">Reports</button>
     <button data-v="O" aria-pressed="false">Settings</button>
   </nav>
@@ -159,9 +176,12 @@ table.reg{width:100%;border-collapse:collapse}
       <label>Date<input id="fDate" type="date"></label>
     </div>
     <h3 id="lParty">BILL TO</h3>
-    <label><span id="lName">Customer name</span><input id="fName" list="partyList" autocomplete="off"></label>
+    <div class="two" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)">
+      <label>Mobile no.<input id="fPhone" inputmode="tel" data-sug="party" autocomplete="off" placeholder="10-digit mobile"></label>
+      <label><span id="lName">Customer name</span><input id="fName" data-sug="party" autocomplete="off"></label>
+    </div>
+    <div id="pHint" style="font-size:12.5px;margin:-4px 0 8px;min-height:18px"></div>
     <div class="two">
-      <label>Phone<input id="fPhone" inputmode="tel"></label>
       <label id="wAddr">Place<input id="fAddr"></label>
       <label id="wBill" hidden>Supplier bill no.<input id="fBill"></label>
     </div>
@@ -170,8 +190,8 @@ table.reg{width:100%;border-collapse:collapse}
     <datalist id="itemList"></datalist><datalist id="groupList"></datalist><datalist id="partyList"></datalist>
     <button class="btn" id="addItem" type="button">+ Add item</button>
     <div class="two" style="margin-top:12px">
+      <label id="wOther">Freight/Delivery Charges (₹)<input id="fOther" type="number" min="0" step="0.01"></label>
       <label>Discount (₹)<input id="fDisc" type="number" min="0" step="0.01"></label>
-      <label id="wOther" hidden>Freight / other (₹)<input id="fOther" type="number" min="0" step="0.01"></label>
     </div>
     <h3 id="lPays">PAYMENTS RECEIVED</h3>
     <div class="pay" style="font-size:12px;color:var(--mute);margin-bottom:2px"><span>Date</span><span>Mode</span><span>Amount ₹</span><span></span><span></span></div>
@@ -210,9 +230,12 @@ table.reg{width:100%;border-collapse:collapse}
 <section id="vI" class="grid" hidden>
   <div class="card">
     <h2 id="itTitle">Add item</h2>
-    <label>Item name<input id="iName" autocomplete="off"></label>
+    <div class="two" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
+      <label>Part code<input id="iCode" autocomplete="off" data-sug="item" placeholder="e.g. SR-001"></label>
+      <label>Item name<input id="iName" autocomplete="off" data-sug="item"></label>
+    </div>
     <div class="two">
-      <label>Group<input id="iGroup" list="groupList"></label>
+      <label>Stock group<select id="iGroup"></select></label>
       <label>Unit<select id="iUnit"></select></label>
     </div>
     <label>Selling rate (₹)<input id="iRate" type="number" min="0" step="0.01"></label>
@@ -223,25 +246,55 @@ table.reg{width:100%;border-collapse:collapse}
     </div>
     <div class="bar"><button class="btn p" id="iSave" type="button">Save item</button><button class="btn" id="iNew" type="button">New item</button><button class="btn d" id="iDel" type="button" hidden>Delete</button></div>
     <div class="msg" id="iMsg"></div>
-    <p style="font-size:13px;color:var(--mute)">Items are also added here automatically when you save a bill with a new item name. Renaming an item renames it in all past bills too.</p>
-    <h2 style="margin-top:22px" id="gTitle">Groups</h2>
+    <p style="font-size:13px;color:var(--mute)">Type a part code or name to find an existing item. Items are also added here automatically when you save a bill with a new item. Renaming an item or changing its code updates all past bills too.</p>
+    <h2 style="margin-top:22px" id="gTitle">Stock groups</h2>
+    <p style="font-size:13px;color:var(--mute);margin:-6px 0 8px">Create stock groups here first. Items can only use these groups. “Primary” is the default group.</p>
     <div class="bar" style="margin-top:0"><input id="gName" placeholder="Group name" style="flex:1;margin:0;min-width:160px"><button class="btn p" id="gSave" type="button">Add group</button><button class="btn" id="gNew" type="button" hidden>Cancel</button><button class="btn d" id="gDel" type="button" hidden>Delete</button></div>
     <div class="msg" id="gMsg"></div>
     <div class="tblwrap" style="max-height:260px"><table class="reg"><thead><tr><th>Group</th><th class="n">Items</th><th class="n">Bill lines</th></tr></thead><tbody id="gBody"></tbody></table></div>
-    <p style="font-size:13px;color:var(--mute)">Click a group to rename or delete it. Renaming updates all items and past bills. A group can be deleted only when no sale or purchase is entered under it.</p>
+    <p style="font-size:13px;color:var(--mute)">Click a group to rename or delete it. Renaming updates all items and past bills. A group or item can be deleted only if it is not used in any sales invoice or purchase bill. “Primary” cannot be renamed or deleted.</p>
   </div>
   <div>
     <div class="stats" id="itStats"></div>
-    <input id="iq" placeholder="Search items" style="margin:0 0 10px">
-    <div class="tblwrap"><table class="reg"><thead><tr><th>Item</th><th>Group</th><th>Unit</th><th class="n">Sale rate</th><th class="n">In stock</th><th class="n">Avg cost</th><th class="n">Stock value</th></tr></thead><tbody id="itBody"></tbody></table><div class="empty" id="itEmpty">No items yet.</div></div>
+    <input id="iq" placeholder="Search by part code, item name or group" style="margin:0 0 10px" autocomplete="off">
+    <div class="tblwrap"><table class="reg"><thead><tr><th>Part code</th><th>Item</th><th>Group</th><th>Unit</th><th class="n">Sale rate</th><th class="n">In stock</th><th class="n">Avg cost</th><th class="n">Stock value</th></tr></thead><tbody id="itBody"></tbody></table><div class="empty" id="itEmpty">No items yet.</div></div>
   </div>
+</section>
+
+<!-- customers / suppliers & ledger -->
+<section id="vL" hidden>
+ <div class="grid lgg">
+  <div class="card">
+    <div class="seg" id="lSeg"><button data-t="C" aria-pressed="true">Customers</button><button data-t="S" aria-pressed="false">Suppliers</button></div>
+    <h2 id="pTitle" style="margin-top:14px">Add customer</h2>
+    <div class="two"><label>Mobile no.<input id="pPhone" inputmode="tel" data-sug="party" autocomplete="off" placeholder="10-digit mobile"></label><label>Name<input id="pName" data-sug="party" autocomplete="off"></label></div>
+    <label>Place<input id="pPlace"></label>
+    <div class="bar" style="margin-top:0"><button class="btn p" id="pSave" type="button">Save account</button><button class="btn" id="pNew" type="button">New</button><button class="btn d" id="pDel" type="button" hidden>Delete</button></div>
+    <div class="msg" id="pMsg"></div>
+    <input id="pq" placeholder="Search mobile no. or name" autocomplete="off" style="margin:4px 0 10px">
+    <div class="tblwrap" style="max-height:380px"><table class="reg"><thead><tr><th>Mobile</th><th>Name</th><th>Place</th><th class="n">Balance</th></tr></thead><tbody id="pBody"></tbody></table><div class="empty" id="pEmpty">No accounts yet.</div></div>
+    <p style="font-size:13px;color:var(--mute)">Each account is unique by mobile number. Accounts are also created automatically when you save a bill with a new mobile number.</p>
+  </div>
+  <div>
+   <div class="card" style="margin-bottom:14px">
+     <h2 id="lgTitle">Ledger statement</h2>
+     <p id="lgWho" style="margin:0 0 10px;color:var(--mute)">Choose a customer or supplier from the list (or search by mobile no. / name).</p>
+     <div class="two" style="max-width:520px"><label>From<input id="lgFrom" type="date"></label><label>To<input id="lgTo" type="date"></label></div>
+     <div class="bar" id="lgPresets" style="margin-top:0"><button class="btn" data-p="month" type="button">This month</button><button class="btn" data-p="lmonth" type="button">Last month</button><button class="btn" data-p="fy" type="button">This FY</button><button class="btn" data-p="all" type="button">All</button></div>
+     <div class="bar"><button class="btn g" id="lgX" type="button">Save as Excel</button><button class="btn g" id="lgP" type="button">Save as PDF</button><button class="btn g" id="lgSX" type="button" hidden>Share Excel</button><button class="btn g" id="lgSP" type="button" hidden>Share PDF</button></div>
+     <div class="msg" id="lgMsg"></div>
+   </div>
+   <div class="stats" id="lgStats"></div>
+   <div class="tblwrap"><table class="reg"><thead id="lgHead"></thead><tbody id="lgBody"></tbody><tfoot id="lgFoot"></tfoot></table><div class="empty" id="lgEmpty">No account selected.</div></div>
+  </div>
+ </div>
 </section>
 
 <!-- reports -->
 <section id="vT" hidden>
   <div class="card" style="margin-bottom:14px">
     <h2>Reports</h2>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
+    <div class="grid rgg" style="gap:14px">
       <label>Report<select id="rType">
         <option value="sinv">Sales invoice report</option>
         <option value="sitem">Sales – item-wise summary</option>
@@ -338,36 +391,50 @@ const qrCache={};
 function qr(url){if(qrCache[url])return qrCache[url];if(typeof qrcode!=='function')return '';try{const q=qrcode(0,'M');q.addData(url);q.make();return qrCache[url]=q.createDataURL(4,0)}catch(e){return ''}}
 
 /* ================= data ================= */
-let D={v:3,items:[],groups:[],sales:[],purchases:[],settings:{}};
+let D={v:4,items:[],groups:[],parties:[],sales:[],purchases:[],settings:{}};
 const UPKEY='SOT-b4cd9d43162be9ec';
-const DEFAULT_GROUPS=['Sarees','Churidar materials','Fabrics','Readymade'];
-const MODES=['Cash','UPI','Bank transfer','Card','Cheque'];
-const paidOf=b=>(b.pays||[]).reduce((s,p)=>s+num(p.amt),0);
+const DEFAULT_GROUPS=['Primary'];const PRIMARY='Primary';
+const normPh=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=10?d.slice(-10):d};
+const partyBy=(t,ph)=>{const n=normPh(ph);return n?D.parties.find(p=>p.t===t&&p.phone===n):null};
+const billsOf=(t,ph)=>{const n=normPh(ph);return n?LIST(t==='C'?'S':'P').filter(b=>normPh(b.phone)===n):[]};
+function partyBal(t,ph){let v=0;for(const b of billsOf(t,ph)){const c=calc(b);v+=c.grand-c.paid}return v}
+function upsertParty(t,ph,name,place){const n=normPh(ph);if(n.length!==10)return;let p=partyBy(t,n);if(!p){p={t,phone:n,name:'',place:''};D.parties.push(p)}if(name)p.name=String(name).trim();if(place!=null&&String(place).trim())p.place=String(place).trim();return p}
+const MODES=['Cash','UPI','Bank transfer','Card','Cheque','Credit'];
+const isCr=p=>p&&p.mode==='Credit';
+const wasCredit=b=>!!b.onCredit||(b.pays||[]).some(isCr);
+const realPays=b=>(b.pays||[]).filter(p=>!isCr(p)&&num(p.amt));
+const paidOf=b=>(b.pays||[]).reduce((s,p)=>s+(isCr(p)?0:num(p.amt)),0);
 function migrate(b){if(!Array.isArray(b.pays))b.pays=num(b.paid)?[{date:b.date,mode:(b.mode&&b.mode!=='Credit')?b.mode:'Cash',amt:num(b.paid)}]:[];delete b.paid;delete b.mode;return b}
 const status=b=>{const c=calc(b),p=paidOf(b);return c.bal<=0.5?'Paid':p>0?'Part paid':'Credit'};
-const modesOf=b=>[...new Set((b.pays||[]).filter(p=>num(p.amt)).map(p=>p.mode))].join(', ');
-const lastPay=b=>(b.pays||[]).filter(p=>num(p.amt)).map(p=>p.date).sort().pop()||'';
+const modesOf=b=>[...new Set([...wasCredit(b)?['Credit']:[],...realPays(b).map(p=>p.mode)])].join(', ');
+const lastPay=b=>realPays(b).map(p=>p.date).sort().pop()||'';
 const LIST=k=>k==='S'?D.sales:D.purchases;
 const itemBy=n=>D.items.find(i=>key(i.name)===key(n));
+const itemByCode=c=>key(c)?D.items.find(i=>i.code&&key(i.code)===key(c)):null;
+const itemAny=v=>itemBy(v)||itemByCode(v);
 function normalize(d){
-  const o={v:3,items:[],groups:[],sales:[],purchases:[],settings:{}};
+  const o={v:4,items:[],groups:[],parties:[],sales:[],purchases:[],settings:{}};
   if(d&&Array.isArray(d.invoices))o.sales=d.invoices;
-  if(d&&typeof d==='object'){for(const k of ['items','groups','sales','purchases'])if(Array.isArray(d[k]))o[k]=d[k];if(d.settings&&typeof d.settings==='object')o.settings=d.settings}
+  if(d&&typeof d==='object'){for(const k of ['items','groups','parties','sales','purchases'])if(Array.isArray(d[k]))o[k]=d[k];if(d.settings&&typeof d.settings==='object')o.settings=d.settings}
   for(const k of ['sales','purchases'])o[k]=o[k].filter(b=>b&&b.no&&Array.isArray(b.items)).map(migrate);
-  if(!d||!Array.isArray(d.groups))o.groups=[...DEFAULT_GROUPS];
+  if(!o.groups.some(g=>String(g).toLowerCase()==='primary'))o.groups.unshift(PRIMARY);
+  for(const it of o.items)if(!String(it.group||'').trim())it.group=PRIMARY;
+  o.parties=o.parties.filter(p=>p&&p.phone&&(p.t==='C'||p.t==='S'));
   return o;
 }
 const groupBy=n=>D.groups.find(g=>key(g)===key(n));
 const addGroup=n=>{n=String(n||'').trim();if(n&&!groupBy(n))D.groups.push(n)};
-const lineGroup=l=>{const it=itemBy(l.d);return (it&&it.group)||l.g||''};
+const lineGroup=l=>{const it=itemBy(l.d);return (it&&it.group)||l.g||PRIMARY};
 function syncItems(){
   for(const [k,arr] of [['S',D.sales],['P',D.purchases]])for(const b of arr)for(const l of b.items){
     if(!String(l.d||'').trim())continue;
     const m=itemBy(l.d);
-    if(!m)D.items.push({name:String(l.d).trim(),group:l.g||'',unit:l.u||'Pcs',rate:k==='S'?num(l.r):'',opQ:'',opR:''});
+    if(!m)D.items.push({name:String(l.d).trim(),code:'',group:(l.g&&groupBy(l.g))||PRIMARY,unit:l.u||'Pcs',rate:k==='S'?num(l.r):'',opQ:'',opR:''});
     else{if(!m.group&&l.g)m.group=l.g;if(k==='S'&&!num(m.rate))m.rate=num(l.r)}
   }
-  for(const it of D.items)addGroup(it.group);for(const b of [...D.sales,...D.purchases])for(const l of b.items)addGroup(l.g);
+  for(const it of D.items)addGroup(it.group);
+  for(const b of D.sales)if(normPh(b.phone).length===10&&!partyBy('C',b.phone))upsertParty('C',b.phone,b.name,b.addr);
+  for(const b of D.purchases)if(normPh(b.phone).length===10&&!partyBy('S',b.phone))upsertParty('S',b.phone,b.name,'');
 }
 /* stock as on a date */
 function stockAt(upto){
@@ -455,9 +522,9 @@ async function start(){
 
 /* ================= bill editor ================= */
 const ED={S:null,P:null};let kind='S';
-const blankLine=()=>({d:'',g:'',q:1,u:'Pcs',r:''});
+const blankLine=()=>({d:'',g:PRIMARY,q:1,u:'Pcs',r:''});
 const nextNo=(k,date)=>{const pre=(k==='S'?'SOT/':'PUR/')+fy(date)+'/';const max=LIST(k).filter(x=>String(x.no).startsWith(pre)).reduce((m,x)=>Math.max(m,parseInt(String(x.no).slice(pre.length))||0),0);return pre+String(max+1).padStart(3,'0')};
-const fresh=k=>{const d=today();return k==='S'?{no:nextNo('S',d),date:d,name:'',phone:'',addr:'',disc:'',notes:NOTES,items:[blankLine()],pays:[{date:d,mode:'Cash',amt:''}]}
+const fresh=k=>{const d=today();return k==='S'?{no:nextNo('S',d),date:d,name:'',phone:'',addr:'',disc:'',other:'',notes:NOTES,items:[blankLine()],pays:[{date:d,mode:'Cash',amt:''}]}
   :{no:nextNo('P',d),date:d,name:'',phone:'',bill:'',disc:'',other:'',notes:'',items:[blankLine()],pays:[]}};
 const F={no:'fNo',date:'fDate',name:'fName',phone:'fPhone',addr:'fAddr',bill:'fBill',disc:'fDisc',other:'fOther',notes:'fNotes'};
 const st=()=>ED[kind];
@@ -467,31 +534,34 @@ function paint(){
   for(const f in F)$(F[f]).value=c[f]??'';
   $('formTitle').textContent=s.saved?'Edit '+c.no:(S?'New sales invoice':'New purchase entry');
   $('lNo').textContent=S?'Invoice no.':'Entry no.';$('lParty').textContent=S?'BILL TO':'SUPPLIER';$('lName').textContent=S?'Customer name':'Supplier name';
-  $('wAddr').hidden=!S;$('wBill').hidden=S;$('wOther').hidden=S;$('lPays').textContent=S?'PAYMENTS RECEIVED':'PAYMENTS MADE';$('wa').hidden=!S;$('waGo').hidden=true;
+  $('wAddr').hidden=!S;$('wBill').hidden=S;$('wOther').hidden=false;pHint();$('lPays').textContent=S?'PAYMENTS RECEIVED':'PAYMENTS MADE';$('wa').hidden=!S;$('waGo').hidden=true;
   $('del').hidden=!s.saved;$('edCard').style.borderTop='4px solid '+(S?'var(--plum)':'var(--gold)');
   $('partyList').innerHTML=[...new Set(LIST(kind).map(b=>b.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
   drawLines();drawPays();refresh();
 }
 function drawPays(){
   const c=st().cur;if(!c.pays)c.pays=[];
-  $('pays').innerHTML=c.pays.map((p,k)=>`<div class="pay" data-pk="${k}"><input data-p="date" type="date" value="${esc(p.date)}"><select data-p="mode">${MODES.map(m=>`<option${m===p.mode?' selected':''}>${m}</option>`).join('')}</select><input data-p="amt" type="number" min="0" step="0.01" placeholder="0.00" value="${esc(p.amt)}"><button class="full" type="button" data-full="${k}" title="Fill the balance amount">Balance</button><button class="x" type="button" data-prm="${k}" aria-label="Remove payment">×</button></div>`).join('')||`<div style="font-size:13px;color:var(--mute);margin-bottom:8px">No payment yet (credit). Click “Add payment” when money is ${kind==='S'?'received':'paid'}.</div>`;
+  const cb=Math.max(0,r2(calc(c).bal));for(const p of c.pays)if(isCr(p))p.amt=cb;
+  $('pays').innerHTML=c.pays.map((p,k)=>`<div class="pay" data-pk="${k}"${isCr(p)?' style="background:#fbf3e4;border-radius:8px"':''}><input data-p="date" type="date" value="${esc(p.date)}"><select data-p="mode">${MODES.map(m=>`<option${m===p.mode?' selected':''}>${m}</option>`).join('')}</select><input data-p="amt" type="number" min="0" step="0.01" placeholder="0.00" value="${esc(p.amt)}"${isCr(p)?' readonly title="Credit = balance still due. It reduces automatically when payments are added."':''}>${isCr(p)?'<span class="full" style="display:grid;place-items:center;border:0;background:none;color:var(--mad)">due</span>':`<button class="full" type="button" data-full="${k}" title="Fill the balance amount">Balance</button>`}<button class="x" type="button" data-prm="${k}" aria-label="Remove payment">×</button></div>`).join('')||`<div style="font-size:13px;color:var(--mute);margin-bottom:8px">No payment yet (credit). Click “Add payment” when money is ${kind==='S'?'received':'paid'}.</div>`;
   payBal();
 }
-function payBal(){const c=st().cur,t=calc(c);$('payBal').innerHTML=`<span>Total ${money(t.grand)} · ${kind==='S'?'Received':'Paid'} ${money(t.paid)}</span><b style="color:${t.bal>0.5?'var(--mad)':'var(--ok)'}">${t.bal>0.5?'Balance '+money(t.bal):t.bal<-0.5?'Excess '+money(-t.bal):'Fully paid'}</b>`}
+function payBal(){const c=st().cur,t=calc(c);const cb=Math.max(0,r2(t.bal));let ch=false;for(const p of (c.pays||[]))if(isCr(p)&&p.amt!==cb){p.amt=cb;ch=true}if(ch)$('pays').querySelectorAll('.pay').forEach(r=>{const p=c.pays[+r.dataset.pk];if(isCr(p))r.querySelector('[data-p=amt]').value=cb});
+  $('payBal').innerHTML=`<span>Total ${money(t.grand)} · ${kind==='S'?'Received':'Paid'} ${money(t.paid)}${(c.pays||[]).some(isCr)&&cb>0?' · on credit '+money(cb):''}</span><b style="color:${t.bal>0.5?'var(--mad)':'var(--ok)'}">${!t.grand?'':t.bal>0.5?'Balance '+money(t.bal):t.bal<-0.5?'Excess '+money(-t.bal):'Fully paid'}</b>`}
 function drawLines(){
+  if(typeof sugHide==='function'&&sugIn&&sugIn.dataset.f)sugHide();
   const c=st().cur,stock=kind==='S'?stockAt():null;
   $('items').innerHTML=c.items.map((it,k)=>{let hint='';if(stock&&it.d){const m=stock[key(it.d)];if(m)hint=`<span class="${m.cl<num(it.q)?'neg':''}">In stock: ${qf(m.cl)} ${esc(m.it.unit)}</span>`}
    return `<div class="item" data-k="${k}"><div>
-   <div class="two"><input data-f="d" list="itemList" placeholder="Item" value="${esc(it.d)}"><input data-f="g" list="groupList" placeholder="Group" value="${esc(it.g)}"></div>
+   <div class="two"><input data-f="d" data-sug="item" autocomplete="off" placeholder="Part code or item name" value="${esc(it.d)}"><select data-f="g" title="Stock group"${itemBy(it.d)?' disabled':''}>${D.groups.map(g=>`<option${key(g)===key((itemBy(it.d)||{}).group||it.g||PRIMARY)?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
    <div class="f"><input data-f="q" type="number" min="0" step="0.01" placeholder="Qty" value="${esc(it.q)}">
    <select data-f="u">${UNITS.map(u=>`<option${u===it.u?' selected':''}>${u}</option>`).join('')}</select>
    <input data-f="r" type="number" min="0" step="0.01" placeholder="Rate ₹" value="${esc(it.r)}"></div>
-   <div class="amt">${hint||'<span></span>'}<span class="la">${money(num(it.q)*num(it.r))}</span></div></div>
+   <div class="amt"><span>${it.c?`<span class="lcode">${esc(it.c)}</span>`:''}${hint||''}</span><span class="la">${money(num(it.q)*num(it.r))}</span></div></div>
    <button class="x" type="button" data-rm="${k}" aria-label="Remove item">×</button></div>`}).join('');
 }
 function billHTML(b,k){
   const c=calc(b),S=k==='S';
-  const rows=b.items.filter(i=>i.d||num(i.q)||num(i.r)).map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.d)}</td><td class="n">${esc(qf(i.q))} ${esc(i.u)}</td><td class="n">${money(i.r)}</td><td class="n">${money(num(i.q)*num(i.r))}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#9b8a80">No items yet</td></tr>';
+  const rows=b.items.filter(i=>i.d||num(i.q)||num(i.r)).map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.d)}${i.c?`<div style="font-size:11px;color:#8c7466">Code: ${esc(i.c)}</div>`:''}</td><td class="n">${esc(qf(i.q))} ${esc(i.u)}</td><td class="n">${money(i.r)}</td><td class="n">${money(num(i.q)*num(i.r))}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#9b8a80">No items yet</td></tr>';
   const q=(src,t)=>src?`<div class="qr"><img src="${src}" alt="">${t}</div>`:'';
   return `<div class="inv"><img class="wm" src="${MARK}" alt="">
   <div class="top"><img src="${LOGO}" alt="Saga of Threads"><div class="addr">${BIZ.addr.map(esc).join('<br>')}<br><b>Ph:</b> ${BIZ.ph}<br>${BIZ.mail}<br><span class="udyam">Udyam Reg. No: ${BIZ.udyam}</span></div></div>
@@ -500,13 +570,18 @@ function billHTML(b,k){
    <div class="kv"><span>${S?'Invoice no.':'Entry no.'}</span><b>${esc(b.no)}</b>${!S&&b.bill?`<span>Supplier bill</span><b>${esc(b.bill)}</b>`:''}<span>Date</span><b>${esc(dmy(b.date))}</b><span>Payment</span><b>${esc(status(b))}</b></div></div>
   <table><thead><tr><th style="width:40px">#</th><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="sum"><div class="words"><h4>AMOUNT IN WORDS</h4>Rupees ${words(c.grand)} Only</div>
-   <div class="tot"><div><span>Subtotal</span><span>${money(c.sub)}</span></div>${num(b.disc)?`<div><span>Discount</span><span>− ${money(b.disc)}</span></div>`:''}${num(b.other)?`<div><span>Freight / other</span><span>${money(b.other)}</span></div>`:''}${Math.abs(c.round)>=.005?`<div><span>Round off</span><span>${c.round<0?'− ':''}${money(Math.abs(c.round))}</span></div>`:''}
-   <div class="gt"><span>Total</span><span>${money(c.grand)}</span></div>${(b.pays||[]).filter(p=>num(p.amt)).length?`<table class="ptab">${b.pays.filter(p=>num(p.amt)).map(p=>`<tr><td>${S?'Received':'Paid'} ${esc(dmy(p.date))} (${esc(p.mode)})</td><td class="n">${money(p.amt)}</td></tr>`).join('')}</table>`:''}<div style="font-weight:600"><span>Balance${S?' due':''}</span><span>${money(Math.max(0,c.bal))}</span></div></div></div>
+   <div class="tot"><div><span>Subtotal</span><span>${money(c.sub)}</span></div>${num(b.disc)?`<div><span>Discount</span><span>− ${money(b.disc)}</span></div>`:''}${num(b.other)?`<div><span>Freight/Delivery Charges</span><span>${money(b.other)}</span></div>`:''}${Math.abs(c.round)>=.005?`<div><span>Round off</span><span>${c.round<0?'− ':''}${money(Math.abs(c.round))}</span></div>`:''}
+   <div class="gt"><span>Total</span><span>${money(c.grand)}</span></div>${wasCredit(b)?`<div style="font-size:12px;color:#8a2c1f"><span>Sold on credit (${esc(dmy(b.date))})</span><span></span></div>`:''}${realPays(b).length?`<table class="ptab">${realPays(b).map(p=>`<tr><td>${S?'Received':'Paid'} ${esc(dmy(p.date))} (${esc(p.mode)})</td><td class="n">${money(p.amt)}</td></tr>`).join('')}</table>`:''}<div style="font-weight:600"><span>Balance${S?' due':''}</span><span>${money(Math.max(0,c.bal))}</span></div></div></div>
   <div class="notes">${esc(b.notes).replace(/\n/g,'<br>')}</div><div class="grow"></div>
   <div class="foot"><div class="qrs">${S?q(window.SOT_QR_WA,'Order on WhatsApp')+q(window.SOT_QR_IG,'Instagram<br>'+BIZ.insta):''}</div>
    <div class="sign">For <b>${BIZ.name}</b><i></i>${S?'Proprietor':'Checked by'}</div></div>
   <div class="base">MSME (Udyam) ${BIZ.udyam} · Not registered under GST — no tax charged · Instagram ${BIZ.insta}</div></div>`;
 }
+function pHint(){const c=st().cur,n=normPh(c.phone),t=kind==='S'?'C':'S',w=kind==='S'?'customer':'supplier',h=$('pHint');
+  if(!c.phone){h.innerHTML='<span style="color:var(--mute)">Leave blank for a walk-in cash sale. Mobile no. is needed for credit.</span>';return}
+  if(n.length!==10){h.innerHTML='<span style="color:var(--mad)">Enter a 10-digit mobile number</span>';return}
+  const p=partyBy(t,n);if(p){const bal=partyBal(t,n);h.innerHTML=`<span style="color:var(--ok)">✓ Existing ${w}</span>`+(Math.abs(bal)>0.5?` · <span style="color:var(--mad)">previous balance ${money(bal)}</span>`:'')}
+  else h.innerHTML=`<span style="color:var(--gold)">New ${w} – the account will be created when you save</span>`}
 function refresh(){
   const c=st().cur;$('paper').innerHTML=billHTML(c,kind);fit();
   payBal();
@@ -521,15 +596,18 @@ function say(t,err,id='msg'){const m=$(id);m.textContent=t;m.className='msg'+(er
 
 $('edCard').addEventListener('input',e=>{
   const el=e.target,s=st(),c=s.cur;s.dirty=true;
-  if(el.dataset.p){const k=+el.closest('.pay').dataset.pk;c.pays[k][el.dataset.p]=el.value;payBal();refresh();return}
+  if(el.dataset.p){const k=+el.closest('.pay').dataset.pk,pp=c.pays[k],wasCr=isCr(pp);pp[el.dataset.p]=el.value;
+    if(el.dataset.p==='mode'&&(wasCr||isCr(pp))){if(isCr(pp)){for(let i=c.pays.length-1;i>=0;i--)if(i!==k&&isCr(c.pays[i]))c.pays.splice(i,1);pp.date=c.date||pp.date}else pp.amt='';drawPays()}
+    payBal();refresh();return}
   if(el.dataset.f){const row=el.closest('.item'),k=+row.dataset.k,l=c.items[k];l[el.dataset.f]=el.value;
-    if(el.dataset.f==='d'){const m=itemBy(el.value);if(m){l.g=m.group||l.g;l.u=m.unit||l.u;if(!num(l.r))l.r=kind==='S'?(m.rate||''):(lastPurRate(m.name)||m.opR||'');drawLines();
+    if(el.dataset.f==='d'){const m=itemAny(el.value);l.c=m?(m.code||''):'';if(m){l.d=m.name;l.g=m.group||l.g;l.u=m.unit||l.u;if(!num(l.r))l.r=kind==='S'?(m.rate||''):(lastPurRate(m.name)||m.opR||'');drawLines();
       const ins=$('items').querySelectorAll('[data-f=q]');if(ins[k])ins[k].focus()}}
     else{const la=row.querySelector('.la');if(la)la.textContent=money(num(l.q)*num(l.r))}}
-  else for(const f in F)if(F[f]===el.id){c[f]=el.value;if(f==='date'&&!s.saved){c.no=nextNo(kind,el.value);$('fNo').value=c.no}}
+  else for(const f in F)if(F[f]===el.id){c[f]=el.value;if(f==='date'&&!s.saved){c.no=nextNo(kind,el.value);$('fNo').value=c.no}
+    if(f==='phone'){const pp=normPh(el.value).length===10?partyBy(kind==='S'?'C':'S',el.value):null;if(pp){c.name=pp.name;$('fName').value=pp.name;if(kind==='S'&&pp.place){c.addr=pp.place;$('fAddr').value=pp.place}}pHint()}}
   refresh();
 });
-$('edCard').addEventListener('change',e=>{if(e.target.dataset.f==='u'){const k=+e.target.closest('.item').dataset.k;st().cur.items[k].u=e.target.value;refresh()}});
+$('edCard').addEventListener('change',e=>{if(e.target.dataset.f==='g'){const k=+e.target.closest('.item').dataset.k;st().cur.items[k].g=e.target.value}if(e.target.dataset.f==='u'){const k=+e.target.closest('.item').dataset.k;st().cur.items[k].u=e.target.value;refresh()}});
 $('items').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k==null)return;const c=st().cur;c.items.splice(+k,1);if(!c.items.length)c.items.push(blankLine());drawLines();refresh()});
 $('pays').addEventListener('click',e=>{const c=st().cur;if(e.target.dataset.prm!=null){c.pays.splice(+e.target.dataset.prm,1);st().dirty=true;drawPays();refresh()}else if(e.target.dataset.full!=null){const k=+e.target.dataset.full,p=c.pays[k];p.amt='';const b=calc(c).bal;p.amt=b>0?r2(b):'';st().dirty=true;drawPays();refresh()}});
 $('addPay').onclick=()=>{const c=st().cur,b=calc(c).bal;c.pays.push({date:today(),mode:'Cash',amt:b>0?r2(b):''});st().dirty=true;drawPays();refresh();const a=$('pays').querySelectorAll('[data-p=amt]');a[a.length-1].focus()};
@@ -540,11 +618,17 @@ $('save').onclick=async()=>{
   if(!c.no)return say('Enter a bill number.',true);
   if(!c.items.some(i=>String(i.d).trim()&&num(i.q)&&num(i.r)))return say('Add at least one item with quantity and rate.',true);
   if(c.no!==s.saved&&arr.some(x=>x.no===c.no))return say(c.no+' already exists. Change the number.',true);
-  const b={...c,items:c.items.filter(i=>String(i.d).trim()||num(i.r)).map(i=>({...i,d:String(i.d).trim(),g:String(i.g||'').trim()})),pays:(c.pays||[]).filter(p=>num(p.amt)>0).map(p=>({date:p.date||c.date,mode:p.mode||'Cash',amt:r2(p.amt)})).sort((x,y)=>(x.date||'').localeCompare(y.date||'')),updated:Date.now()};
+  const ph=normPh(c.phone);if(c.phone&&ph.length!==10)return say('Enter a 10-digit mobile number (or leave it blank for walk-in).',true);
+  if(!ph&&calc(c).bal>0.5)return say('Mobile number is needed for credit bills, so the balance goes to the '+(kind==='S'?'customer':'supplier')+' account.',true);
+  if(ph&&!String(c.name||'').trim())return say('Enter the '+(kind==='S'?'customer':'supplier')+' name.',true);
+  c.phone=ph;
+  const b={...c,items:c.items.filter(i=>String(i.d).trim()||num(i.r)).map(i=>({...i,d:String(i.d).trim(),g:String(i.g||'').trim()})),pays:(c.pays||[]).filter(p=>!isCr(p)&&num(p.amt)>0).map(p=>({date:p.date||c.date,mode:p.mode||'Cash',amt:r2(p.amt)})).sort((x,y)=>(x.date||'').localeCompare(y.date||'')),updated:Date.now()};
+  {const hadCr=(c.pays||[]).some(isCr),due=r2(calc(b).bal);if(hadCr&&due>0)b.pays.unshift({date:c.date,mode:'Credit',amt:due});b.onCredit=hadCr||(!!c.onCredit&&realPays(b).length>0)}
   if(calc(b).bal<-0.5)return say('Payments are more than the bill total. Please check the amounts.',true);
+  if(b.pays.some(y=>y.date&&b.date&&y.date<b.date))return say('A payment date is before the bill date ('+dmy(b.date)+'). Please correct it.',true);
   if(c.pdfUrl&&c.pdfFor!==JSON.stringify([b.items,b.pays,b.disc,b.other,b.name,b.date]))delete b.pdfUrl;
   const old=s.saved?arr.findIndex(x=>x.no===s.saved):-1;if(old>=0)arr.splice(old,1);arr.push(b);
-  syncItems();
+  syncItems();if(b.phone)upsertParty(kind==='S'?'C':'S',b.phone,b.name,kind==='S'?b.addr:'');
   try{await persist();loadBill(kind,b,true);lists();$('waGo').hidden=true;say('Saved '+b.no+(dataDir?' to '+dataDir.name:'')+'.')}catch(e){say('Could not write to the data folder: '+e.message,true)}
 };
 let delArm=0;
@@ -599,13 +683,13 @@ $('regBody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr
 /* ================= items & stock ================= */
 let itEdit=null;
 $('iUnit').innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
-function itForm(it){itEdit=it?it.name:null;$('iName').value=it?it.name:'';$('iGroup').value=it?it.group:'';$('iUnit').value=it?it.unit:'Pcs';$('iRate').value=it?it.rate:'';$('iOpQ').value=it?it.opQ:'';$('iOpR').value=it?it.opR:'';$('itTitle').textContent=it?'Edit item':'Add item';$('iDel').hidden=!it}
+function itForm(it){itEdit=it?it.name:null;$('iGroup').innerHTML=D.groups.map(g=>`<option>${esc(g)}</option>`).join('');$('iGroup').value=(it&&groupBy(it.group))||PRIMARY;$('iName').value=it?it.name:'';$('iCode').value=it?(it.code||''):'';$('iUnit').value=it?it.unit:'Pcs';$('iRate').value=it?it.rate:'';$('iOpQ').value=it?it.opQ:'';$('iOpR').value=it?it.opR:'';$('itTitle').textContent=it?'Edit item':'Add item';$('iDel').hidden=!it}
 function drawItems(){
   const s=stockAt(),q=key($('iq').value);let val=0,neg=0;
-  const rows=[...D.items].sort((a,b)=>key(a.group).localeCompare(key(b.group))||key(a.name).localeCompare(key(b.name))).filter(i=>!q||key(i.name+' '+i.group).includes(q));
+  const rows=[...D.items].sort((a,b)=>key(a.group).localeCompare(key(b.group))||key(a.name).localeCompare(key(b.name))).filter(i=>!q||key((i.code||'')+' '+i.name+' '+i.group).includes(q));
   for(const m of Object.values(s)){val+=Math.max(0,m.val);if(m.cl<0)neg++}
   $('itStats').innerHTML=[[D.items.length,'Items'],[money(val),'Stock value (at cost)'],[neg,'Items below zero']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('itBody').innerHTML=rows.map(i=>{const m=s[key(i.name)];return `<tr class="click" data-n="${esc(i.name)}"><td>${esc(i.name)}</td><td>${esc(i.group)}</td><td>${esc(i.unit)}</td><td class="n">${num(i.rate)?amt(i.rate):''}</td><td class="n${m.cl<0?' due':''}">${qf(m.cl)}</td><td class="n">${amt(m.avg)}</td><td class="n">${amt(m.val)}</td></tr>`}).join('');
+  $('itBody').innerHTML=rows.map(i=>{const m=s[key(i.name)];return `<tr class="click" data-n="${esc(i.name)}"><td>${i.code?`<span class="lcode">${esc(i.code)}</span>`:''}</td><td>${esc(i.name)}</td><td>${esc(i.group)}</td><td>${esc(i.unit)}</td><td class="n">${num(i.rate)?amt(i.rate):''}</td><td class="n${m.cl<0?' due':''}">${qf(m.cl)}</td><td class="n">${amt(m.avg)}</td><td class="n">${amt(m.val)}</td></tr>`}).join('');
   $('itEmpty').hidden=rows.length>0;drawGroups();
 }
 $('iq').oninput=drawItems;
@@ -614,24 +698,148 @@ $('iNew').onclick=()=>{itForm(null);$('iName').focus()};
 $('iSave').onclick=async()=>{
   const name=$('iName').value.trim();if(!name)return say('Enter the item name.',true,'iMsg');
   const ex=itemBy(name);if(ex&&key(ex.name)!==key(itEdit))return say('An item with this name already exists.',true,'iMsg');
-  const rec={name,group:$('iGroup').value.trim(),unit:$('iUnit').value,rate:$('iRate').value,opQ:$('iOpQ').value,opR:$('iOpR').value};
+  const code=$('iCode').value.trim();const exc=itemByCode(code);if(exc&&key(exc.name)!==key(itEdit))return say('Part code '+code+' is already used for “'+exc.name+'”.',true,'iMsg');
+  const rec={name,code,group:$('iGroup').value||PRIMARY,unit:$('iUnit').value,rate:$('iRate').value,opQ:$('iOpQ').value,opR:$('iOpR').value};
   if(itEdit){const it=itemBy(itEdit);if(key(itEdit)!==key(name)||itEdit!==name)for(const b of [...D.sales,...D.purchases])for(const l of b.items)if(key(l.d)===key(itEdit))l.d=name;Object.assign(it,rec)}
   else D.items.push(rec);
+  for(const b of [...D.sales,...D.purchases])for(const l of b.items)if(key(l.d)===key(name))l.c=code;
   addGroup(rec.group);
   try{await persist();itForm(itemBy(name));lists();drawItems();say('Item saved.',false,'iMsg')}catch(e){say('Could not save: '+e.message,true,'iMsg')}
 };
 let iArm=0;
 $('iDel').onclick=async()=>{
-  const k=key(itEdit);if([...D.sales,...D.purchases].some(b=>b.items.some(l=>key(l.d)===k)))return say('This item is used in bills, so it cannot be deleted. You can rename it instead.',true,'iMsg');
+  const k=key(itEdit);if([...D.sales,...D.purchases].some(b=>b.items.some(l=>key(l.d)===k)))return say("Item is used in sales/purchase bills - can't be deleted",true,'iMsg');
   if(Date.now()-iArm>3000){iArm=Date.now();$('iDel').textContent='Click again to delete';setTimeout(()=>$('iDel').textContent='Delete',3000);return}
   D.items=D.items.filter(i=>key(i.name)!==k);await persist();itForm(null);lists();drawItems();say('Item deleted.',false,'iMsg');
 };
 
+/* ================= part code / item dropdown ================= */
+const sug=document.createElement('div');sug.id='sug';sug.hidden=true;document.body.appendChild(sug);
+let sugIn=null,sugList=[],sugOn=-1;
+function hl(t,q){t=String(t||'');const i=key(t).indexOf(q);if(!q||i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
+function sugFind(v){
+  const q=key(v),out=[];
+  for(const it of D.items){const c=key(it.code),n=key(it.name);let r=-1;
+    if(!q)r=5;else if(c&&c===q)r=0;else if(n===q)r=1;else if(c&&c.startsWith(q))r=2;else if(n.startsWith(q))r=3;else if(c.includes(q)||n.includes(q)||n.split(/\s+/).some(w=>w.startsWith(q)))r=4;else if(key(it.group).includes(q))r=6;
+    if(r>=0)out.push([r,it])}
+  return out.sort((a,b)=>a[0]-b[0]||key(a[1].name).localeCompare(key(b[1].name))).slice(0,30).map(x=>x[1]);
+}
+function partyType(inp){return inp.id[0]==='p'?lT:(kind==='S'?'C':'S')}
+function partyFind(v,t){const q=key(v),d=String(v||'').replace(/\D/g,'');return D.parties.filter(p=>p.t===t&&(!q||(d&&p.phone.includes(d))||key(p.name).includes(q)||key(p.place).includes(q))).sort((a,b)=>{const as=(d&&a.phone.startsWith(d))||key(a.name).startsWith(q),bs=(d&&b.phone.startsWith(d))||key(b.name).startsWith(q);return (bs-as)||key(a.name).localeCompare(key(b.name))}).slice(0,30)}
+function sugShowParty(inp){
+  sugIn=inp;const t=partyType(inp),q=key(inp.value),dq=String(inp.value||'').replace(/\D/g,'');sugList=partyFind(inp.value,t);sugOn=-1;
+  if(!sugList.length){sug.hidden=true;return}
+  sug.innerHTML=sugList.map((p,i)=>{const bal=partyBal(t,p.phone);return `<div class="o" data-i="${i}"><span class="cd">${dq?hl(p.phone,dq):esc(p.phone)}</span><span class="nm">${hl(p.name,q)}</span><span class="rt${Math.abs(bal)>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):''}</span><span class="mt">${esc(p.place||'')}</span></div>`}).join('');
+  const r=inp.getBoundingClientRect();sug.style.left=(r.left+scrollX)+'px';sug.style.top=(r.bottom+scrollY+3)+'px';sug.style.width=Math.max(r.width,Math.min(380,innerWidth-r.left-12))+'px';sug.hidden=false;
+}
+function sugShow(inp){
+  if(inp.dataset.sug==='party')return sugShowParty(inp);
+  sugIn=inp;const q=key(inp.value);sugList=sugFind(inp.value);sugOn=sugList.length&&q&&inp.dataset.f==='d'?0:-1;
+  if(!D.items.length){sug.hidden=true;return}
+  const st=stockAt();
+  sug.innerHTML=sugList.length?sugList.map((it,i)=>{const m=st[key(it.name)];return `<div class="o${i===sugOn?' on':''}" data-i="${i}"><span class="cd${it.code?'':' no'}">${it.code?hl(it.code,q):'no code'}</span><span class="nm">${hl(it.name,q)}</span><span class="rt">${num(it.rate)?money(it.rate):''}</span><span class="mt">${esc(it.group||'Ungrouped')} · ${esc(it.unit)} · <span class="${m&&m.cl<=0?'neg':''}">stock ${m?qf(m.cl):0}</span></span></div>`}).join('')
+    :`<div class="none">No item matches “${esc(inp.value)}”.${inp.dataset.f?' A new item will be created when you save the bill.':''}</div>`;
+  const r=inp.getBoundingClientRect();sug.style.left=(r.left+scrollX)+'px';sug.style.top=(r.bottom+scrollY+3)+'px';sug.style.width=Math.max(r.width,Math.min(420,innerWidth-r.left-12))+'px';sug.hidden=false;
+}
+function sugHide(){sug.hidden=true;sugIn=null;sugOn=-1}
+function sugPick(i){
+  const it=sugList[i],inp=sugIn;if(!it||!inp)return;sugHide();
+  if(inp.dataset.sug==='party'){if(inp.id[0]==='p'){pForm(it);return}const c=st().cur;c.phone=it.phone;c.name=it.name;if(kind==='S')c.addr=it.place||c.addr;$('fPhone').value=c.phone;$('fName').value=c.name;$('fAddr').value=c.addr||'';st().dirty=true;pHint();refresh();(kind==='S'?$('fAddr'):$('fBill')).focus();return}
+  if(inp.dataset.f==='d'){inp.value=it.name;inp.dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(inp.id==='iq'){inp.value='';drawItems();itForm(it)}
+  else itForm(it);
+}
+function sugMove(d){if(!sugList.length)return;sugOn=(sugOn+d+sugList.length)%sugList.length;[...sug.children].forEach((o,i)=>o.classList.toggle('on',i===sugOn));const o=sug.children[sugOn];if(o)o.scrollIntoView({block:'nearest'})}
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.sug)sugShow(e.target);else if(sugIn&&e.target!==sugIn)sugHide()});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.sug&&document.activeElement===e.target)sugShow(e.target)});
+document.addEventListener('keydown',e=>{
+  if(!sugIn||sug.hidden||e.target!==sugIn)return;
+  if(e.key==='ArrowDown'){e.preventDefault();sugMove(1)}else if(e.key==='ArrowUp'){e.preventDefault();sugMove(-1)}
+  else if(e.key==='Enter'&&sugOn>=0){e.preventDefault();sugPick(sugOn)}else if(e.key==='Escape')sugHide();
+});
+sug.addEventListener('pointerdown',e=>{e.preventDefault();const o=e.target.closest('.o');if(o)sugPick(+o.dataset.i)});
+document.addEventListener('focusout',e=>{if(e.target===sugIn)setTimeout(()=>{if(document.activeElement!==sugIn)sugHide()},120)});
+addEventListener('resize',()=>{if(sugIn)sugShow(sugIn)});
+document.addEventListener('scroll',e=>{if(sugIn&&!sug.contains(e.target))sugShow(sugIn)},true);
+$('iq').dataset.sug='item';
+
+/* ================= customers / suppliers & ledger ================= */
+let lT='C',pEdit=null;
+$('lgSX').hidden=$('lgSP').hidden=!canShare;
+$('lSeg').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;lT=t;for(const b of $('lSeg').children)b.setAttribute('aria-pressed',b.dataset.t===t);pForm(null);drawParties()});
+function pForm(p){pEdit=p?p.phone:null;$('pPhone').value=p?p.phone:'';$('pName').value=p?p.name:'';$('pPlace').value=p?(p.place||''):'';$('pDel').hidden=!p;
+  $('pTitle').textContent=(p?'Edit ':'Add ')+(lT==='C'?'customer':'supplier');drawParties();drawLedger()}
+function drawParties(){
+  const q=key($('pq').value),d=$('pq').value.replace(/\D/g,'');
+  const rows=D.parties.filter(p=>p.t===lT&&(!q||(d&&p.phone.includes(d))||key(p.name+' '+p.place).includes(q))).sort((a,b)=>key(a.name).localeCompare(key(b.name)));
+  $('pBody').innerHTML=rows.map(p=>{const bal=partyBal(lT,p.phone);return `<tr class="click${p.phone===pEdit?' on':''}" data-ph="${esc(p.phone)}"${p.phone===pEdit?' style="background:#f8eedd"':''}><td>${esc(p.phone)}</td><td style="white-space:normal">${esc(p.name)}</td><td style="white-space:normal">${esc(p.place||'')}</td><td class="n${bal>0.5?' due':''}">${Math.abs(bal)>0.5?money(bal):'–'}</td></tr>`}).join('');
+  $('pEmpty').hidden=rows.length>0;$('pEmpty').textContent=D.parties.some(p=>p.t===lT)?'No account matches your search.':'No '+(lT==='C'?'customers':'suppliers')+' yet.';
+}
+$('pq').oninput=drawParties;
+$('pBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ph]');if(tr){pForm(partyBy(lT,tr.dataset.ph));if(innerWidth<=980)$('lgTitle').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('pNew').onclick=()=>{pForm(null);$('pPhone').focus()};
+$('pSave').onclick=async()=>{
+  const ph=normPh($('pPhone').value),name=$('pName').value.trim(),place=$('pPlace').value.trim();
+  if(ph.length!==10)return say('Enter a 10-digit mobile number.',true,'pMsg');if(!name)return say('Enter the name.',true,'pMsg');
+  const ex=partyBy(lT,ph);if(ex&&ph!==pEdit)return say('Mobile '+ph+' already belongs to “'+ex.name+'”.',true,'pMsg');
+  if(pEdit){const p=partyBy(lT,pEdit);if(ph!==pEdit)for(const b of billsOf(lT,pEdit))b.phone=ph;Object.assign(p,{phone:ph,name,place})}
+  else D.parties.push({t:lT,phone:ph,name,place});
+  try{await persist();pForm(partyBy(lT,ph));say('Account saved.',false,'pMsg')}catch(e){say('Could not save: '+e.message,true,'pMsg')}
+};
+let pArm=0;
+$('pDel').onclick=async()=>{
+  if(billsOf(lT,pEdit).length)return say("Account is used in bills - can't be deleted",true,'pMsg');
+  if(Date.now()-pArm>3000){pArm=Date.now();$('pDel').textContent='Click again to delete';setTimeout(()=>$('pDel').textContent='Delete',3000);return}
+  D.parties=D.parties.filter(p=>!(p.t===lT&&p.phone===pEdit));await persist();pForm(null);say('Account deleted.',false,'pMsg');
+};
+function ledgerR(){
+  const p=pEdit&&partyBy(lT,pEdit);if(!p)return null;
+  const f=$('lgFrom').value,t=$('lgTo').value,C_=lT==='C',E=[];
+  for(const b of billsOf(lT,p.phone)){const c=calc(b);
+    E.push({d:b.date,o:0,part:(C_?'Sales invoice':'Purchase bill'+(b.bill?' (supplier bill '+b.bill+')':''))+(wasCredit(b)?' – credit':''),ref:b.no,dr:C_?c.grand:0,cr:C_?0:c.grand});
+    for(const y of realPays(b))E.push({d:y.date||b.date,o:1,part:(C_?'Receipt – ':'Payment – ')+y.mode,ref:b.no,dr:C_?0:num(y.amt),cr:C_?num(y.amt):0})}
+  E.sort((a,b)=>(a.d||'').localeCompare(b.d||'')||a.o-b.o||String(a.ref).localeCompare(String(b.ref)));
+  let open=0;for(const e of E)if(f&&e.d<f)open+=e.dr-e.cr;
+  const DC=v=>Math.abs(v)<0.005?'':v>0?'Dr':'Cr';
+  const R={type:'ledger',land:false,title:(C_?'Customer':'Supplier')+' Ledger – '+p.name+' ('+p.phone+')',period:(f||t?`${dmy(f)||'Start'} to ${dmy(t)||dmy(today())}`:'All dates'),place:p.place||'',
+    cols:[C('Date'),C('Particulars'),C('Ref no.'),C('Debit','m'),C('Credit','m'),C('Balance','m'),C('Dr/Cr')],rows:[]};
+  let bal=open,sd=0,sc=0;
+  R.rows.push([f?dmy(f):'','Opening balance','','','',Math.abs(open),DC(open)]);
+  for(const e of E){if((f&&e.d<f)||(t&&e.d>t))continue;bal+=e.dr-e.cr;sd+=e.dr;sc+=e.cr;R.rows.push([dmy(e.d),e.part,e.ref,e.dr||'',e.cr||'',Math.abs(bal),DC(bal)])}
+  R.total=['Closing balance','','',sd,sc,Math.abs(bal),DC(bal)];
+  R.stats=[[money(Math.abs(open))+' '+DC(open),'Opening balance'],[money(sd),C_?'Billed (Debit)':'Payments (Debit)'],[money(sc),C_?'Received (Credit)':'Purchases (Credit)'],[money(Math.abs(bal))+' '+DC(bal),C_?(bal>0.005?'Receivable':'Closing balance'):(bal<-0.005?'Payable':'Closing balance')]];
+  R.entries=R.rows.length-1;return R;
+}
+function drawLedger(){
+  const R=ledgerR();
+  $('lgWho').textContent=R?R.title.replace(/^.*? – /,'')+(R.place?' · '+R.place:''):'Choose a '+(lT==='C'?'customer':'supplier')+' from the list (or search by mobile no. / name).';
+  $('lgTitle').textContent=(lT==='C'?'Customer':'Supplier')+' ledger statement';
+  if(!R){$('lgStats').innerHTML='';$('lgHead').innerHTML=$('lgBody').innerHTML=$('lgFoot').innerHTML='';$('lgEmpty').hidden=false;$('lgEmpty').textContent='No account selected.';return}
+  $('lgStats').innerHTML=R.stats.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('lgHead').innerHTML='<tr>'+R.cols.map(c=>`<th class="${c.t==='t'?'':'n'}">${esc(c.h)}</th>`).join('')+'</tr>';
+  $('lgBody').innerHTML=R.rows.map((r,ri)=>'<tr'+(ri===0?' style="background:#faf6f1;font-style:italic"':'')+'>'+r.map((v,i)=>`<td class="${R.cols[i].t==='t'?(i===1?'wrap':''):'n'}">${v===''?'':esc(fmt(v,R.cols[i].t))}</td>`).join('')+'</tr>').join('');
+  $('lgFoot').innerHTML='<tr>'+R.total.map((v,i)=>`<td class="${R.cols[i].t==='t'?'':'n'}">${v===''?'':esc(fmt(v,R.cols[i].t))}</td>`).join('')+'</tr>';
+  $('lgEmpty').hidden=R.entries>0;$('lgEmpty').textContent='No entries in this period.';
+}
+function lgPreset(pz){const d=new Date(),y=d.getFullYear(),m=d.getMonth();let f='',t='';
+  if(pz==='month'){f=iso(new Date(y,m,1));t=iso(new Date(y,m+1,0))}if(pz==='lmonth'){f=iso(new Date(y,m-1,1));t=iso(new Date(y,m,0))}if(pz==='fy'){const s0=m<3?y-1:y;f=s0+'-04-01';t=(s0+1)+'-03-31'}
+  $('lgFrom').value=f;$('lgTo').value=t;drawLedger()}
+$('lgPresets').addEventListener('click',e=>{if(e.target.dataset.p)lgPreset(e.target.dataset.p)});
+$('lgFrom').oninput=$('lgTo').oninput=drawLedger;
+async function lgOut(ext,share){
+  const R=ledgerR();if(!R)return say('Choose a '+(lT==='C'?'customer':'supplier')+' first.',true,'lgMsg');
+  try{await needLibs(ext==='xlsx');const blob=ext==='xlsx'?repXlsx(R):repPdf(R),name=repName(R,ext);
+    if(share){await shareFile(name,blob,ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/pdf');return}
+    const where=await saveOut(name,blob,'Ledgers');say('Saved to '+where+(MOBILE?' folder: ':'\\')+name,false,'lgMsg');
+  }catch(e){if(e.name!=='AbortError')say('Not saved: '+e.message,true,'lgMsg')}
+}
+$('lgX').onclick=()=>lgOut('xlsx');$('lgP').onclick=()=>lgOut('pdf');$('lgSX').onclick=()=>lgOut('xlsx',true);$('lgSP').onclick=()=>lgOut('pdf',true);
+
 /* ================= groups ================= */
 let gEdit=null;
 function gUse(g){const k=key(g);let items=0,lines=0;for(const i of D.items)if(key(i.group)===k)items++;for(const b of [...D.sales,...D.purchases])for(const l of b.items)if(key(lineGroup(l))===k)lines++;return {items,lines}}
-function gForm(g){gEdit=g;$('gName').value=g||'';$('gSave').textContent=g?'Rename':'Add group';$('gNew').hidden=$('gDel').hidden=!g;$('gTitle').textContent=g?'Groups – editing “'+g+'”':'Groups'}
-function drawGroups(){
+function gForm(g){gEdit=g;if(g&&key(g)==='primary'){gEdit=null;say('“Primary” is the default group – it cannot be renamed or deleted.',true,'gMsg');g=null}$('gName').value=g||'';$('gSave').textContent=g?'Rename':'Add group';$('gNew').hidden=$('gDel').hidden=!g;$('gTitle').textContent=g?'Groups – editing “'+g+'”':'Groups'}
+function drawGroups(){if($('vI')&&!itEdit&&document.activeElement!==$('iGroup')){const v=$('iGroup').value;$('iGroup').innerHTML=D.groups.map(g=>`<option>${esc(g)}</option>`).join('');$('iGroup').value=groupBy(v)||PRIMARY}
   $('gBody').innerHTML=[...D.groups].sort((a,b)=>key(a).localeCompare(key(b))).map(g=>{const u=gUse(g);return `<tr class="click" data-g="${esc(g)}"><td>${esc(g)}</td><td class="n">${u.items}</td><td class="n">${u.lines}</td></tr>`}).join('')||'<tr><td colspan="3" class="empty">No groups yet.</td></tr>';
 }
 $('gBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-g]');if(tr){gForm(tr.dataset.g);$('gName').focus()}});
@@ -648,8 +856,8 @@ let gArm=0;
 $('gDel').onclick=async()=>{
   const u=gUse(gEdit);if(u.lines)return say("Group is not empty - can't be deleted",true,'gMsg');
   if(Date.now()-gArm>3000){gArm=Date.now();$('gDel').textContent='Click again to delete';setTimeout(()=>$('gDel').textContent='Delete',3000);return}
-  const k=key(gEdit);D.groups=D.groups.filter(g=>key(g)!==k);for(const i of D.items)if(key(i.group)===k)i.group='';
-  try{await persist();say('Group deleted.'+(u.items?' Its '+u.items+' item(s) are now ungrouped.':''),false,'gMsg');gForm(null);lists();drawItems()}catch(e){say('Could not delete: '+e.message,true,'gMsg')}
+  const k=key(gEdit);D.groups=D.groups.filter(g=>key(g)!==k);for(const i of D.items)if(key(i.group)===k)i.group=PRIMARY;
+  try{await persist();say('Group deleted.'+(u.items?' Its '+u.items+' item(s) moved to Primary.':''),false,'gMsg');gForm(null);lists();drawItems()}catch(e){say('Could not delete: '+e.message,true,'gMsg')}
 };
 
 /* ================= WhatsApp with PDF link ================= */
@@ -705,17 +913,17 @@ function buildReport(){
   if(type==='sinv'||type==='pinv'){
     const S=type==='sinv',arr=LIST(S?'S':'P').filter(between).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.no).localeCompare(String(b.no)));
     R.title=S?'Sales Invoice Report':'Purchase Report';R.land=true;
-    R.cols=S?[C('Date'),C('Invoice no.'),C('Customer'),C('Phone'),C('Items','n'),C('Gross','m'),C('Discount','m'),C('Round off','m'),C('Net total','m'),C('Received','m'),C('Balance','m'),C('Status'),C('Payment modes')]
+    R.cols=S?[C('Date'),C('Invoice no.'),C('Customer'),C('Phone'),C('Items','n'),C('Gross','m'),C('Discount','m'),C('Freight/Delivery','m'),C('Round off','m'),C('Net total','m'),C('Received','m'),C('Balance','m'),C('Status'),C('Payment modes')]
       :[C('Date'),C('Entry no.'),C('Supplier'),C('Supplier bill'),C('Items','n'),C('Gross','m'),C('Discount','m'),C('Freight/other','m'),C('Round off','m'),C('Net total','m'),C('Paid','m'),C('Balance','m'),C('Status'),C('Payment modes')];
     const T=new Array(R.cols.length).fill('');
-    R.rows=arr.map(b=>{const c=calc(b);const r=S?[dmy(b.date),b.no,b.name||'Walk-in',b.phone||'',b.items.length,c.sub,num(b.disc),r2(c.round),c.grand,c.paid,c.bal,status(b),modesOf(b)]
+    R.rows=arr.map(b=>{const c=calc(b);const r=S?[dmy(b.date),b.no,b.name||'Walk-in',b.phone||'',b.items.length,c.sub,num(b.disc),num(b.other),r2(c.round),c.grand,c.paid,c.bal,status(b),modesOf(b)]
       :[dmy(b.date),b.no,b.name||'',b.bill||'',b.items.length,c.sub,num(b.disc),num(b.other),r2(c.round),c.grand,c.paid,c.bal,status(b),modesOf(b)];
       r.forEach((v,i)=>{if(R.cols[i].t==='m'||R.cols[i].t==='n')T[i]=num(T[i])+num(v)});return r});
     T[0]='Total ('+arr.length+' bills)';R.total=T;
-    const ti=S?8:9;R.stats=[[arr.length,'Bills'],[money(T[ti]),S?'Net sales':'Net purchases'],[money(T[ti+1]),S?'Received':'Paid'],[money(T[ti+2]),'Balance']];
+    const ti=9;R.stats=[[arr.length,'Bills'],[money(T[ti]),S?'Net sales':'Net purchases'],[money(T[ti+1]),S?'Received':'Paid'],[money(T[ti+2]),'Balance']];
   }else if(type==='srec'||type==='ppay'){
     const S=type==='srec',f=$('rFrom').value,t=$('rTo').value,rows=[],bym={};let tot=0;
-    for(const b of LIST(S?'S':'P'))for(const p of (b.pays||[])){if(!num(p.amt)||(f&&p.date<f)||(t&&p.date>t))continue;rows.push([dmy(p.date),p.date,b.no,b.name||(S?'Walk-in':''),p.mode,num(p.amt)]);tot+=num(p.amt);bym[p.mode]=(bym[p.mode]||0)+num(p.amt)}
+    for(const b of LIST(S?'S':'P'))for(const p of realPays(b)){if((f&&p.date<f)||(t&&p.date>t))continue;rows.push([dmy(p.date),p.date,b.no,b.name||(S?'Walk-in':''),p.mode,num(p.amt)]);tot+=num(p.amt);bym[p.mode]=(bym[p.mode]||0)+num(p.amt)}
     rows.sort((a,b)=>a[1].localeCompare(b[1])||String(a[2]).localeCompare(String(b[2])));
     R.title=S?'Payments Received (Receipts)':'Payments Made to Suppliers';
     R.cols=[C('Payment date'),C(S?'Invoice no.':'Entry no.'),C(S?'Customer':'Supplier'),C('Mode'),C('Amount','m')];
@@ -724,9 +932,9 @@ function buildReport(){
   }else if(type==='sitem'||type==='pitem'){
     const S=type==='sitem',{rows,tot}=itemSum(LIST(S?'S':'P'));
     R.title=S?'Sales – Item-wise Summary':'Purchase – Item-wise Summary';
-    R.cols=[C('Item'),C('Group'),C('Unit'),C('Bills','n'),C('Qty','q'),C('Avg rate','m'),C('Amount','m'),C('Share %','p')];
-    R.rows=rows.map(r=>[r.d,r.g,r.u,r.bills.size,r2(r.q),r.q?r.a/r.q:0,r.a,tot?r.a/tot*100:0]);
-    R.total=['Total','','','','','',tot,100];
+    R.cols=[C('Part code'),C('Item'),C('Group'),C('Unit'),C('Bills','n'),C('Qty','q'),C('Avg rate','m'),C('Amount','m'),C('Share %','p')];
+    R.rows=rows.map(r=>[(itemBy(r.d)||{}).code||'',r.d,r.g,r.u,r.bills.size,r2(r.q),r.q?r.a/r.q:0,r.a,tot?r.a/tot*100:0]);
+    R.total=['Total','','','','','','',tot,100];
     R.stats=[[rows.length,'Items'],[money(tot),'Gross amount (before bill discounts)']];
   }else if(type==='sgrp'){
     const {rows,tot}=itemSum(D.sales);const g={};for(const r of rows){const x=g[key(r.g)]||(g[key(r.g)]={g:r.g,n:0,a:0});x.n++;x.a+=r.a}
@@ -735,10 +943,10 @@ function buildReport(){
     R.stats=[[R.rows.length,'Groups'],[money(tot),'Gross sales (before bill discounts)']];
   }else{
     const s=stockAt(t||today());R.title='Closing Stock Report';R.land=true;
-    R.cols=[C('Item'),C('Group'),C('Unit'),C('Opening','q'),C('Purchased','q'),C('Sold','q'),C('Closing qty','q'),C('Avg cost','m'),C('Closing value','m'),C('Sale rate','m'),C('Value at sale rate','m')];
+    R.cols=[C('Part code'),C('Item'),C('Group'),C('Unit'),C('Opening','q'),C('Purchased','q'),C('Sold','q'),C('Closing qty','q'),C('Avg cost','m'),C('Closing value','m'),C('Sale rate','m'),C('Value at sale rate','m')];
     let tv=0,ts=0;
-    R.rows=Object.values(s).sort((a,b)=>key(a.it.group).localeCompare(key(b.it.group))||key(a.it.name).localeCompare(key(b.it.name))).map(m=>{const sv=m.cl*num(m.it.rate);tv+=m.val;ts+=sv;return [m.it.name,m.it.group||'Ungrouped',m.it.unit,r2(m.op),r2(m.pq),r2(m.sq),r2(m.cl),m.avg,m.val,num(m.it.rate),sv]});
-    R.total=['Total','','','','','','','',tv,'',ts];
+    R.rows=Object.values(s).sort((a,b)=>key(a.it.group).localeCompare(key(b.it.group))||key(a.it.name).localeCompare(key(b.it.name))).map(m=>{const sv=m.cl*num(m.it.rate);tv+=m.val;ts+=sv;return [m.it.code||'',m.it.name,m.it.group||'Ungrouped',m.it.unit,r2(m.op),r2(m.pq),r2(m.sq),r2(m.cl),m.avg,m.val,num(m.it.rate),sv]});
+    R.total=['Total','','','','','','','','',tv,'',ts];
     R.stats=[[R.rows.length,'Items'],[money(tv),'Closing stock at cost'],[money(ts),'At selling rate']];
   }
   return R;
@@ -749,13 +957,13 @@ function drawRep(){
   $('lFrom').textContent=stock?'From (not used)':'From';$('lTo').textContent=stock?'Stock as on':'To';$('rFrom').disabled=stock;
   $('rStats').innerHTML=R.stats.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('rHead').innerHTML='<tr>'+R.cols.map(c=>`<th class="${c.t==='t'?'':'n'}">${esc(c.h)}</th>`).join('')+'</tr>';
-  $('rBody').innerHTML=R.rows.map(r=>'<tr>'+r.map((v,i)=>{const t=R.cols[i].t;return `<td class="${t==='t'?(i===0||i===2?'wrap':''):'n'}${stock&&i===6&&v<0?' due':''}">${esc(fmt(v,t))}</td>`}).join('')+'</tr>').join('');
+  $('rBody').innerHTML=R.rows.map(r=>'<tr>'+r.map((v,i)=>{const t=R.cols[i].t;return `<td class="${t==='t'?(R.cols[i].h==='Item'||R.cols[i].h==='Customer'||R.cols[i].h==='Supplier'?'wrap':''):'n'}${stock&&R.cols[i].h==='Closing qty'&&v<0?' due':''}">${esc(fmt(v,t))}</td>`}).join('')+'</tr>').join('');
   $('rFoot').innerHTML=R.rows.length&&R.total?'<tr>'+R.total.map((v,i)=>`<td class="${R.cols[i].t==='t'?'':'n'}">${v===''?'':esc(fmt(v,R.cols[i].t))}</td>`).join('')+'</tr>':'';
   $('rEmpty').hidden=R.rows.length>0;return R;
 }
 function repName(R,ext){return safe(R.title.replace('–','-')+' '+R.period)+'.'+ext}
 function repXlsx(R){
-    const aoa=[[BIZ.name+' – Kayamkulam'],['Udyam: '+BIZ.udyam],[R.title],[R.period],[],R.cols.map(c=>c.h),...R.rows.map(r=>r.map((v,i)=>R.cols[i].t==='m'?r2(v):R.cols[i].t==='p'?Math.round(v*10)/10:v)),R.total.map((v,i)=>v===''?'':(R.cols[i].t==='m'?r2(v):v))];
+    const aoa=[[BIZ.name+' – Kayamkulam'],['Udyam: '+BIZ.udyam],[R.title],[R.period+(R.place?'   ·   '+R.place:'')],[],R.cols.map(c=>c.h),...R.rows.map(r=>r.map((v,i)=>v===''?'':R.cols[i].t==='m'?r2(v):R.cols[i].t==='p'?Math.round(v*10)/10:v)),R.total.map((v,i)=>v===''?'':(R.cols[i].t==='m'?r2(v):v))];
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols']=R.cols.map((c,i)=>({wch:Math.min(42,Math.max(c.h.length+2,...R.rows.map(r=>String(fmt(r[i],c.t)).length+2)))}));
     ws['!merges']=[0,1,2,3].map(r=>({s:{r,c:0},e:{r,c:Math.max(3,R.cols.length-1)}}));
@@ -769,9 +977,9 @@ function repPdf(R){
     const doc=new jspdf.jsPDF({orientation:R.land?'l':'p',unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
     if(LOGOJ)doc.addImage(LOGOJ,'JPEG',14,8,32,25.3);
     doc.setFontSize(9);doc.setTextColor(90,35,24);doc.text([...BIZ.addr,'Ph: '+BIZ.ph+'  ·  '+BIZ.mail,'Udyam: '+BIZ.udyam],W-14,12,{align:'right'});
-    doc.setFontSize(15);doc.text(R.title,14,42);doc.setFontSize(10);doc.setTextColor(110,90,80);doc.text(R.period,14,48);
+    doc.setFontSize(15);doc.text(R.title,14,42);doc.setFontSize(10);doc.setTextColor(110,90,80);doc.text(R.period+(R.place?'   ·   '+R.place:''),14,48);
     const al=R.cols.map(c=>c.t==='t'?'left':'right');
-    doc.autoTable({startY:52,head:[R.cols.map(c=>c.h)],body:R.rows.map(r=>r.map((v,i)=>fmt(v,R.cols[i].t))),foot:[R.total.map((v,i)=>v===''?'':fmt(v,R.cols[i].t))],
+    doc.autoTable({startY:52,head:[R.cols.map(c=>c.h)],body:R.rows.map(r=>r.map((v,i)=>v===''?'':fmt(v,R.cols[i].t))),foot:[R.total.map((v,i)=>v===''?'':fmt(v,R.cols[i].t))],
       styles:{fontSize:8,cellPadding:1.6},headStyles:{fillColor:[90,35,24],textColor:255},footStyles:{fillColor:[247,239,227],textColor:[90,35,24],fontStyle:'bold'},
       alternateRowStyles:{fillColor:[252,249,245]},columnStyles:Object.fromEntries(al.map((a,i)=>[i,{halign:a}])),
       didParseCell:d=>{if(d.section!=='body')d.cell.styles.halign=al[d.column.index]},
@@ -827,8 +1035,8 @@ $('oRestore').onchange=async e=>{
 let view='S';
 function show(v){
   view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.v===v);
-  $('vE').hidden=!(v==='S'||v==='P');for(const k of ['R','I','T','O'])$('v'+k).hidden=v!==k;
-  if(v==='S'||v==='P'){kind=v;paint()}else if(v==='R')drawReg();else if(v==='I')drawItems();else if(v==='T')drawRep();else showFolders();
+  $('vE').hidden=!(v==='S'||v==='P');for(const k of ['R','I','L','T','O'])$('v'+k).hidden=v!==k;
+  if(v==='S'||v==='P'){kind=v;paint()}else if(v==='R')drawReg();else if(v==='I'){drawItems();if(!itEdit)itForm(null)}else if(v==='L'){drawParties();drawLedger()}else if(v==='T')drawRep();else showFolders();
 }
 document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.v)show(e.target.dataset.v)});
 function boot(){
@@ -836,7 +1044,7 @@ function boot(){
   if(!ED.P||!ED.P.saved&&!ED.P.dirty)loadBill('P',fresh('P'),false);
   lists();showFolders();show(view);
 }
-preset('month');
+preset('month');lgPreset('fy');
 start();
 }
 </script>
