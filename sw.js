@@ -1,4 +1,4 @@
-const CACHE='sot-billing-v6';
+const CACHE='sot-billing-v7';
 const FILES=['./','index.html','manifest.webmanifest','logos.js',
  'html2canvas.min.js','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','xlsx.full.min.js','qrcode.js',
  'jost-latin-400-normal.woff2','jost-latin-500-normal.woff2','jost-latin-600-normal.woff2','marcellus-latin-400-normal.woff2',
